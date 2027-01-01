@@ -33,3 +33,19 @@ jobs:
           fi
           git commit -m "Add VESTRA starter GLB models"
           git push
+      - name: Assemble large files
+        run: |
+          if [ -d .tmp-chunks ]; then
+            cat .tmp-chunks/styles.css.aa .tmp-chunks/styles.css.ab .tmp-chunks/styles.css.ac > src/styles.css
+            rm -rf .tmp-chunks
+          fi
+          if [ ! -f package-lock.json ]; then
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          fi
+          git add -A src/styles.css .tmp-chunks package-lock.json
+          if git diff --cached --quiet; then
+            echo "Large files are already in place."
+            exit 0
+          fi
+          git commit -m "Add VESTRA styles and lockfile"
+          git push
