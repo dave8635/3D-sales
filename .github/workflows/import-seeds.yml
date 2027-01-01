@@ -1,0 +1,35 @@
+name: Import starter models
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  import-seeds:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download starter GLB files from the live site
+        run: |
+          mkdir -p data/uploads
+          for f in amber-puffer-set cherry-court-set cobalt-utility-set moss-knit-set porcelain-tailored-set; do
+            if [ ! -s "data/uploads/$f.glb" ]; then
+              curl -fsSL "https://vestra-a4p4ds.freebuff.site/seeds/$f.glb" -o "data/uploads/$f.glb"
+            fi
+          done
+          ls -l data/uploads
+      - name: Commit starter GLB files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/uploads
+          if git diff --cached --quiet; then
+            echo "Starter models are already in the repo."
+            exit 0
+          fi
+          git commit -m "Add VESTRA starter GLB models"
+          git push

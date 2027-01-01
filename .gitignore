@@ -1,0 +1,9 @@
+node_modules/
+dist/
+worker-dist/
+worker/seed-data.js
+.wrangler/
+server.log
+*.log
+shots-*.png
+.DS_Store
